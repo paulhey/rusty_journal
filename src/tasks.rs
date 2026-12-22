@@ -1,5 +1,4 @@
-use chrono::Local;
-use chrono::{DateTime, Utc, serde::ts_seconds};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::fs::{File, OpenOptions};
@@ -10,20 +9,20 @@ use std::path::PathBuf;
 pub struct Task {
     pub text: String,
 
-    #[serde(with = "ts_seconds")]
-    pub created: DateTime<Utc>,
+    #[serde(with="jiff::fmt::serde::timestamp::second::required")]
+    pub created: Timestamp,
 }
 
 impl Task {
     pub fn new(text: String) -> Task {
-        let created: DateTime<Utc> = Utc::now();
+        let created: Timestamp = Timestamp::now();
         Task { text, created }
     }
 }
 
 impl fmt::Display for Task {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let created = self.created.with_timezone(&Local).format("%Y-%b-%d %T");
+        let created = self.created.strftime("%Y-%b-%d %T").to_string();
         write!(
             f,
             "{:<50} [{}]",
